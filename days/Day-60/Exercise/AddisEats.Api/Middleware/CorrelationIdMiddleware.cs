@@ -27,12 +27,7 @@ public class CorrelationIdMiddleware
 
         context.Response.Headers["X-Correlation-Id"] = correlationId;
 
-        using (_logger.BeginScope(
-            new Dictionary<string, object>
-            {
-                ["CorrelationId"] = correlationId
-
-            }))
+        using (_logger.BeginScope("CorrelationId: {CorrelationId}", correlationId))
         {
             await _next(context);
         }

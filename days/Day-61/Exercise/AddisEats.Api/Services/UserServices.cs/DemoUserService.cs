@@ -5,7 +5,8 @@ namespace AddisEats.Api.Services.UserServices;
 
 public class DemoUserService
 {
-    public readonly List<User> _users = new();
+    private readonly List<User> _users = new();
+    private readonly object _sync = new();
 
     public DemoUserService(IPasswordHasher<User> hasher)
     {
@@ -35,10 +36,33 @@ public class DemoUserService
     }
     public User? FindByPhone(string phone)
     {
-        return _users.FirstOrDefault(
-            u => u.Phone == phone
-            );
+        lock (_sync)
+        {
+            return _users.FirstOrDefault(u => u.Phone == phone);
+        }
+    }
 
+    public User? Register(string fullName, string phone, string password, IPasswordHasher<User> hasher)
+    {
+        lock (_sync)
+        {
+            if (_users.Any(user => user.Phone == phone))
+            {
+                return null;
+            }
+
+            var user = new User
+            {
+                Id = _users.Max(user => user.Id) + 1,
+                FullName = fullName,
+                Phone = phone,
+                Role = UserRoles.Customer
+            };
+
+            user.PasswordHash = hasher.HashPassword(user, password);
+            _users.Add(user);
+            return user;
+        }
     }
 
 }

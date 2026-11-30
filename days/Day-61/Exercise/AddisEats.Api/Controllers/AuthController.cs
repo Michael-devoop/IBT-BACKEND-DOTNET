@@ -26,6 +26,36 @@ public class AuthController : ControllerBase
         _hasher = hasher;
     }
 
+    [HttpPost("register")]
+    [ProducesResponseType(typeof(UserResponseDTO), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public IActionResult Register([FromBody] RegisterDTO request)
+    {
+        var user = _demoUserService.Register(
+            request.FullName,
+            request.Phone,
+            request.Password,
+            _hasher);
+
+        if (user is null)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "A user with this phone number is already registered."
+            });
+        }
+
+        return StatusCode(StatusCodes.Status201Created, new UserResponseDTO
+        {
+            Id = user.Id,
+            FullName = user.FullName,
+            Phone = user.Phone,
+            Role = user.Role
+        });
+    }
+
     [HttpPost("login")]
     public IActionResult Login(LoginDTO request)
     {

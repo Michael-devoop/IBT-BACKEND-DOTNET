@@ -1,0 +1,99 @@
+@baseUrl = https://localhost:7174
+@customerPhone = 0912345678
+@otherCustomerPhone = 0912345610
+@customerPassword = Addis@123
+@restaurantPhone = 0923456789
+@otherRestaurantPhone = 0945678901
+@restaurantPassword = Restaurant@123
+@courierPhone = 0934567890
+@courierPassword = Courier@123
+
+### Login as customer (owner of order 1)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"phone":"{{customerPhone}}","password":"{{customerPassword}}"}
+
+> {% client.global.set("customerToken", response.body.accessToken); %}
+
+### Login as another customer (not owner of order 1)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"phone":"{{otherCustomerPhone}}","password":"{{customerPassword}}"}
+
+> {% client.global.set("otherCustomerToken", response.body.accessToken); %}
+
+### Login as restaurant owner of restaurants 1-2
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"phone":"{{restaurantPhone}}","password":"{{restaurantPassword}}"}
+
+> {% client.global.set("restaurantToken", response.body.accessToken); %}
+
+### Login as a different restaurant owner (does not own restaurant 1)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"phone":"{{otherRestaurantPhone}}","password":"{{restaurantPassword}}"}
+
+> {% client.global.set("otherRestaurantToken", response.body.accessToken); %}
+
+### Login as assigned courier for orders 1-2
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"phone":"{{courierPhone}}","password":"{{courierPassword}}"}
+
+> {% client.global.set("courierToken", response.body.accessToken); %}
+
+### Customer owner: expect 200
+GET {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{customerToken}}
+
+### Another customer: expect 403
+GET {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{otherCustomerToken}}
+
+### Assigned courier: expect 200
+GET {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{courierToken}}
+
+### Restaurant user cannot read order: expect 403
+GET {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{restaurantToken}}
+
+### Different restaurant owner cannot cancel an order at restaurant 1: expect 403 (before order 1 is deleted)
+DELETE {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{otherRestaurantToken}}
+
+### Restaurant owner can cancel an order at own restaurant: expect 204; run after the cross-owner check
+DELETE {{baseUrl}}/api/v1/orders/2
+Authorization: Bearer {{restaurantToken}}
+
+### Customer owner can cancel: expect 204; run after the read and cross-owner checks
+DELETE {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{customerToken}}
+
+### Restaurant owner can update own menu item: expect 204
+PUT {{baseUrl}}/api/v1/menu-items/1
+Authorization: Bearer {{restaurantToken}}
+Content-Type: application/json
+
+{"name":"Updated Burger","description":"Updated menu description","price":6.25}
+
+### Different restaurant owner cannot update menu item at restaurant 1: expect 403
+PUT {{baseUrl}}/api/v1/menu-items/1
+Authorization: Bearer {{otherRestaurantToken}}
+Content-Type: application/json
+
+{"name":"Unauthorized edit","description":"This must be forbidden","price":1.00}
+
+### Restaurant owner can activate own restaurant: expect 204
+PUT {{baseUrl}}/api/v1/restaurants/1/active?isActive=true
+Authorization: Bearer {{restaurantToken}}
+
+### Different restaurant owner cannot activate restaurant 1: expect 403
+PUT {{baseUrl}}/api/v1/restaurants/1/active?isActive=true
+Authorization: Bearer {{otherRestaurantToken}}

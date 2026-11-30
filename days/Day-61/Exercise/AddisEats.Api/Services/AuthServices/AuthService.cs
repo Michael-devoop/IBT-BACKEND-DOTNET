@@ -17,8 +17,10 @@ public class AuthService
 		_options = options.Value;
 	}
 
-	public string CreateAccessToken(User user)
+	public (string Token, DateTime ExpiresAtUtc) CreateAccessToken(User user)
 	{ 
+		var now = DateTime.UtcNow;
+		var expiresAtUtc = now.AddMinutes(_options.AccessTokenMinutes);
 		var claims =new[]
 		{
 			new Claim(
@@ -55,9 +57,10 @@ public class AuthService
 			issuer: _options.Issuer,
 			audience: _options.Audience,
 			claims: claims,
-			expires: DateTime.UtcNow.AddMinutes(_options.AccessTokenMinutes),
+			notBefore: now,
+			expires: expiresAtUtc,
 			signingCredentials: credentials
 			);
-		return new JwtSecurityTokenHandler().WriteToken(token);
+		return (new JwtSecurityTokenHandler().WriteToken(token), expiresAtUtc);
 	}
 }

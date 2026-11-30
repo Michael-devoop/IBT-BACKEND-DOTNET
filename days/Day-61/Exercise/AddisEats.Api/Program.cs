@@ -79,6 +79,7 @@ builder.Services.Configure<JwtOptions>(
     );
 
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddSingleton<RefreshTokenStore>();
 
 builder.Services.AddSingleton<IPasswordHasher<User>,PasswordHasher<User>>();
 

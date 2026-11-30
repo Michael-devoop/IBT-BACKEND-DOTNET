@@ -15,15 +15,18 @@ public class AuthController : ControllerBase
     private readonly DemoUserService _demoUserService;
     private readonly IPasswordHasher<User> _hasher;
     private readonly AuthService _authService;
+    private readonly RefreshTokenStore _refreshTokenStore;
 
     public AuthController(
         DemoUserService demoUserService,
         IPasswordHasher<User> hasher,
-        AuthService authService)
+        AuthService authService,
+        RefreshTokenStore refreshTokenStore)
     {
         _demoUserService = demoUserService;
         _authService = authService;
         _hasher = hasher;
+        _refreshTokenStore = refreshTokenStore;
     }
 
     [HttpPost("register")]
@@ -80,12 +83,15 @@ public class AuthController : ControllerBase
                 message = "Invalid password."
             });
         }
-        var accessToken = _authService.CreateAccessToken(user);
+        var (accessToken, accessExpiresAtUtc) = _authService.CreateAccessToken(user);
+        var (refreshToken, refreshExpiresAtUtc) = _refreshTokenStore.Issue(user.Id);
         var response = new LoginResponseDTO
         {
             AccessToken = accessToken,
+            RefreshToken = refreshToken,
             TokenType = "Bearer",
-            ExpiresAtUtc = DateTime.UtcNow.AddMinutes(15)
+            AccessExpiresAtUtc = accessExpiresAtUtc,
+            RefreshExpiresAtUtc = refreshExpiresAtUtc
         };
         return Ok(response);
     }

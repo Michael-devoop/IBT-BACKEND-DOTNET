@@ -2,6 +2,7 @@ using AddisEats.Api.Services.MenuItemServices;
 using AddisEats.Api.Services.RestaurantServices;
 using AddisEats.Api.Services.UserServices;
 using AddisEats.Api.Services.OrderServices;
+using AddisEats.Api.Middleware;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Reflection;

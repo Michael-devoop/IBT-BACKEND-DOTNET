@@ -1,5 +1,7 @@
 using System.Diagnostics;
 
+namespace AddisEats.Api.Middleware;
+
 public class RequestTimingMiddleware
 {
 	private readonly RequestDelegate _next;
@@ -13,6 +15,7 @@ public class RequestTimingMiddleware
 
 	public async Task InvokeAsync(HttpContext context)
 	{
+		_logger.LogDebug("Handling {HttpMethod} {Path}", context.Request.Method, context.Request.Path);
 		var stopwatch = Stopwatch.StartNew();
 		await _next(context);
 		stopwatch.Stop();

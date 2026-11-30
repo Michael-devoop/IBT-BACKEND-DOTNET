@@ -27,9 +27,8 @@ public class OrderService : IOrderService
     public Result<Order> CreateOrder(CreateOrderDTO createDTO)
     {
         _logger.LogInformation(
-            "Placing order for restaurant {RestaurantId} at {DeliveryAddress}",
-            createDTO.RestaurantId,
-            createDTO.DeliveryAddress
+            "Placing order for restaurant {RestaurantId}",
+            createDTO.RestaurantId
             );
         var restaurant = _restaurantService.GetById(createDTO.RestaurantId);
         if (restaurant is null)
@@ -55,9 +54,9 @@ public class OrderService : IOrderService
         _order.Add(o);
 
         _logger.LogInformation(
-            "Placed order for restaurant {RestaurantId} at {DeliveryAddress}",
-            createDTO.RestaurantId,
-            createDTO.DeliveryAddress
+            "Order {OrderId} placed for restaurant {RestaurantId}",
+            o.Id,
+            o.RestaurantId
             );
         return Result<Order>.Ok(o);
     }

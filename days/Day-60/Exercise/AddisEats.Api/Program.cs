@@ -40,10 +40,6 @@ builder .Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 
-var thePhoneNumber = builder.Configuration.GetValue<string>("data:Contact:Phone");
-Console.WriteLine($"The Phone number is: {thePhoneNumber}");
-
-
 //ADDING CORS CONFIG
 builder.Services.AddCors(option =>
 option.AddPolicy("frontend", policy =>
@@ -53,26 +49,6 @@ policy.WithOrigins("http://localhost:3000")//React
 ));
 
 var app = builder.Build();
-//CUSTOM MIDDLEWARE 1
-
-app.Use(async (context, next) =>
-{
-    Console.WriteLine("the request is coming in.");
-
-    await next(context);
-
-    Console.WriteLine("the Request is going out.");
-});
-
-// CUSTOM MIDDLEWARE 2
-app.Use(async (context, next) =>
-{
-    Console.WriteLine("The request is still comming in .");
-
-    await next(context);
-
-    Console.WriteLine("The request is still comming out.");
-});
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

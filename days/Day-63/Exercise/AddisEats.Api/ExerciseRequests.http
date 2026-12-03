@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:5058
+
+### Exercise 2 before: route did not exist in source; pre-change HTTP probe was inconclusive (local app stopped before valid request could be sent)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{"fullName":"Probe Account","phone":"0912345600","password":"Security@Test123","role":"Restaurant"}
+
+### Exercise 2 after: role is unknown to the request DTO; expect 201 and role Customer
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{"fullName":"Role Probe","phone":"0912345601","password":"Security@Test123","role":"Restaurant"}
+
+### Exercise 2 after: duplicate phone should return 409
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{"fullName":"Role Probe","phone":"0912345601","password":"Security@Test123","role":"Restaurant"}
+
+### Exercise 3 after: totalEtb/customerId are not DTO fields; totalAmount and customer identity are computed/loaded server-side
+# Authenticate with a seeded customer and paste its access token into @token.
+@token = replace-with-customer-access-token
+POST {{baseUrl}}/api/v1/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"restaurantId":1,"deliveryAddress":"Bole","items":[{"menuItemId":1,"quantity":1}],"totalEtb":0.01,"customerId":2}

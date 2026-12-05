@@ -6,7 +6,6 @@ using AddisEats.Api.Authorization;
 using AddisEats.Api.DTOs;
 using AddisEats.Api.Models;
 using AddisEats.Api.Services.FileServices;
-using AddisEats.Api.Common;
 
 namespace AddisEats.Api.Controllers;
 
@@ -20,12 +19,12 @@ public class MenuItemController : ControllerBase
 {
     private readonly IMenuItemService _menuItemService;
     private readonly IAuthorizationService _authorizationService;
-    private readonly PhotoService _photoService;
-    public MenuItemController(IMenuItemService menuItemService, IAuthorizationService authorizationService, PhotoService photoService)
+    private readonly IFileService _fileService;
+    public MenuItemController(IMenuItemService menuItemService, IAuthorizationService authorizationService, IFileService fileService)
     {
         _menuItemService = menuItemService;
         _authorizationService = authorizationService;
-        _photoService = photoService;
+        _fileService = fileService;
     }
 
 
@@ -95,76 +94,4 @@ public class MenuItemController : ControllerBase
         return NoContent();
     }
 
-    [Authorize(Roles = "Restaurant")]
-    [HttpPost("{id:int}/photo")]
-    [Consumes("multipart/form-data")]
-    [RequestSizeLimit(5 * 1024 * 1024)]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
-    public async Task<IActionResult> UploadPhoto(int id, IFormFile file, CancellationToken ct)
-    {
-        var item = _menuItemService.GetById(id);
-        if (item is null)
-            return NotFound();
-
-        var authorization = await _authorizationService.AuthorizeAsync(User, item, MenuItemOperations.UploadPhoto);
-        if (!authorization.Succeeded)
-            return Forbid();
-
-        if (file is null)
-            return BadRequest(new ProblemDetails
-            {
-                Status = StatusCodes.Status400BadRequest,
-                Title = "The file part is required.",
-                Extensions = { ["code"] = FileErrorCodes.Empty }
-            });
-
-        var result = await _photoService.SaveAsync(file, ct);
-        if (!result.IsSuccess)
-            return BadRequest(new ProblemDetails
-            {
-                Status = result.Error!.Status,
-                Title = result.Error.Message,
-                Extensions = { ["code"] = result.Error.Code }
-            });
-
-        var oldName = item.PhotoStoredName;
-        item.PhotoStoredName = result.Value!.StoredName;
-        item.PhotoOriginalName = result.Value.OriginalName;
-        await _photoService.DeleteAsync(oldName, ct);
-
-        return CreatedAtAction(nameof(GetPhoto), new { id }, new
-        {
-            menuItemId = id,
-            originalName = item.PhotoOriginalName
-        });
-    }
-
-    [AllowAnonymous]
-    [HttpGet("{id:int}/photo")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetPhoto(int id, CancellationToken ct)
-    {
-        var item = _menuItemService.GetById(id);
-        if (item?.PhotoStoredName is null)
-            return NotFound();
-
-        var stream = await _photoService.OpenAsync(item.PhotoStoredName, ct);
-        if (stream is null)
-            return NotFound();
-
-        Response.Headers.CacheControl = "public, max-age=604800";
-        var contentType = Path.GetExtension(item.PhotoStoredName).ToLowerInvariant() switch
-        {
-            ".png" => "image/png",
-            ".webp" => "image/webp",
-            _ => "image/jpeg"
-        };
-        return File(stream, contentType);
-    }
 }

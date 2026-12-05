@@ -6,8 +6,6 @@ public static class OrderOperations
     { Name = nameof(Read) };
     public static readonly OperationAuthorizationRequirement Cancel = new()
     { Name = nameof(Cancel) };
-    public static readonly OperationAuthorizationRequirement UploadConfirmation = new()
-    { Name = nameof(UploadConfirmation) };
 }
 
 public static class RestaurantOperations

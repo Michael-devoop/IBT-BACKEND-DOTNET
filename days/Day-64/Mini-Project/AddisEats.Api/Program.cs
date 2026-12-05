@@ -117,8 +117,9 @@ builder.Services.AddSwaggerGen(options=>
 builder.Services.AddScoped<IMenuItemService, MenuItemService>();
 builder .Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
-builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
-builder.Services.AddScoped<PhotoService>();
+builder.Services.AddScoped<IFileStorage, FileStorage>();
+builder.Services.AddScoped<IFileService>(services => services.GetRequiredService<FileStorage>());
+builder.Services.AddScoped<FileStorage>();
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 if (allowedOrigins.Length == 0)

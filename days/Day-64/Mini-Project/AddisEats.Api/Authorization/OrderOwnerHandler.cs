@@ -39,8 +39,7 @@ public class OrderOwnerHandler: AuthorizationHandler<OperationAuthorizationRequi
             context.Succeed(req);
         }
 
-        if (context.User.IsInRole("Courier") &&
-            (req.Name == OrderOperations.Read.Name || req.Name == OrderOperations.UploadConfirmation.Name) &&
+        if (context.User.IsInRole("Courier") && req.Name == OrderOperations.Read.Name &&
             order.CourierId?.ToString() == userId)
         {
             context.Succeed(req);

@@ -26,6 +26,7 @@ using AddisEats.Api.Services.FileServices;
 using Microsoft.AspNetCore.Http.Features;
 using AddisEats.Api.Services.NotificationServices;
 using AddisEats.Api.Services.HubNotificationServices;
+using AddisEats.Api.Services.AiServices;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -208,7 +209,18 @@ builder.Services.AddScoped<IAuthorizationHandler, OrderOwnerHandler>();
 builder.Services.AddScoped<IAuthorizationHandler, RestaurantOwnerHandler>();
 builder.Services.AddScoped<IAuthorizationHandler, MenuItemOwnerHandler>();
 
+var geminiApiKey = builder.Configuration["Gemini:ApiKey"];
+if (string.IsNullOrWhiteSpace(geminiApiKey))
+{
+    throw new InvalidOperationException("Gemini:ApiKey must be configured outside tracked appsettings.");
+}
 
+builder.Services.AddHttpClient<IAiServices, AiServices>(client =>
+{
+    client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+    client.DefaultRequestHeaders.Add("X-Goog-Api-Key", geminiApiKey);
+});
 
 var app = builder.Build();
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>

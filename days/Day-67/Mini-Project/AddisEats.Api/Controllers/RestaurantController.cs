@@ -37,6 +37,7 @@ public class RestaurantController : ControllerBase
 
   
     }
+    [AllowAnonymous]
 
     [HttpGet("{id:int}")]
     public IActionResult GetById(int id)

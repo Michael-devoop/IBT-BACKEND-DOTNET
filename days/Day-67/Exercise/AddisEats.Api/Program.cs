@@ -22,6 +22,8 @@ using AddisEats.Api.Authorization;
 using AddisEats.Api.Middleware;
 using AddisEats.Api.Services.NotificationServices;
 using AddisEats.Api.Models.Notifications;
+using AddisEats.Api.Services.ComplaintServices;
+using AddisEats.Api.Services.AiServices;
 using System.Threading.Channels;
 using AddisEats.Api.Hubs;
 
@@ -117,6 +119,30 @@ builder.Services.AddScoped<OrderConfirmationTemplateRenderer>();
 builder.Services.AddSingleton<RetryingEmailSender>();
 builder.Services.AddScoped<IOrderPlacedHandler, OrderPlacedHandler>();
 builder.Services.AddHostedService<OrderPlacedEventWorker>();
+builder.Services.AddSingleton<ComplaintStore>();
+builder.Services.AddScoped<IComplaintService, ComplaintService>();
+builder.Services.AddSingleton(Channel.CreateUnbounded<ComplaintRaised>());
+builder.Services.AddScoped<IComplaintClassificationHandler, ComplaintClassificationHandler>();
+builder.Services.AddHostedService<ComplaintClassificationWorker>();
+builder.Services.AddMemoryCache();
+if (builder.Configuration.GetValue<bool>("Ai:Enabled"))
+{
+    builder.Services.AddHttpClient<IAiClient, HostedAiClient>(client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(10);
+        var baseUrl = builder.Configuration["Ai:BaseUrl"];
+        if (Uri.TryCreate(baseUrl, UriKind.Absolute, out var baseAddress))
+            client.BaseAddress = baseAddress;
+
+        var apiKey = builder.Configuration["Ai:ApiKey"];
+        if (!string.IsNullOrWhiteSpace(apiKey))
+            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
+    });
+}
+else
+{
+    builder.Services.AddSingleton<IAiClient, DisabledAiClient>();
+}
 
 var thePhoneNumber = builder.Configuration.GetValue<string>("data:Contact:Phone");
 Console.WriteLine($"The Phone number is: {thePhoneNumber}");

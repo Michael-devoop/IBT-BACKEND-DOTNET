@@ -1,12 +1,14 @@
 using AddisEats.Api.Models;
 using AddisEats.Api.DTOs;
 using Microsoft.AspNetCore.Identity;
+using System.Collections.Concurrent;
 
 namespace AddisEats.Api.Services.UserServices;
 
 public class DemoUserService
 {
-    public readonly List<User> _users = new();
+    public readonly ConcurrentDictionary<string, User> _users = new(StringComparer.Ordinal);
+    private int _nextId = 6;
 
     public DemoUserService(IPasswordHasher<User> hasher)
     {
@@ -20,7 +22,7 @@ public class DemoUserService
         };
 
         customer.Password = hasher.HashPassword(customer, "Addis@123");
-        _users.Add(customer);
+        _users.TryAdd(customer.Phone, customer);
 
         var customer2 = new User
         {
@@ -33,7 +35,7 @@ public class DemoUserService
 
 
         customer2.Password = hasher.HashPassword(customer2, "Addis@123");
-        _users.Add(customer2);
+        _users.TryAdd(customer2.Phone, customer2);
 
         var customer3 = new User
         {
@@ -45,7 +47,7 @@ public class DemoUserService
         };
 
         customer3.Password = hasher.HashPassword(customer3, "Addis@123");
-        _users.Add(customer3);
+        _users.TryAdd(customer3.Phone, customer3);
 
         foreach (var owner in new[]
         {
@@ -54,14 +56,12 @@ public class DemoUserService
         })
         {
             owner.Password = hasher.HashPassword(owner, "Addis@123");
-            _users.Add(owner);
+            _users.TryAdd(owner.Phone, owner);
         }
     }
     public User? FindByPhone(string phone)
     {
-        return _users.FirstOrDefault(
-            u => u.Phone == phone
-            );
+        return _users.GetValueOrDefault(phone);
 
     }
 
@@ -72,15 +72,14 @@ public class DemoUserService
 
         var user = new User
         {
-            Id = _users.Count == 0 ? 1 : _users.Max(existing => existing.Id) + 1,
+            Id = Interlocked.Increment(ref _nextId),
             FullName = request.FullName,
             Phone = request.Phone,
             Role = "Customer",
             IsVerified = false
         };
         user.Password = hasher.HashPassword(user, request.Password);
-        _users.Add(user);
-        return user;
+        return _users.TryAdd(user.Phone, user) ? user : null;
     }
 
 }

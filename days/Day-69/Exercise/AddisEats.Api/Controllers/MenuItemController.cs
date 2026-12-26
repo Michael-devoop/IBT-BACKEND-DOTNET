@@ -20,7 +20,15 @@ public class MenuItemController : ControllerBase
     public IActionResult GetAll()
     {
         var result = _menuItemService.GetAll();
-        return Ok(result);
+        return Ok(result.Select(item => new
+        {
+            item.Id,
+            item.RestaurantId,
+            item.Name,
+            item.Description,
+            item.Price,
+            item.PriceWithVat
+        }));
     }
     [HttpGet("{id:int}")]
     public IActionResult GetById(int id)

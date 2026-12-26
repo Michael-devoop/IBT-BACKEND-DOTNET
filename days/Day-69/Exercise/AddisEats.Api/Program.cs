@@ -175,7 +175,7 @@ builder.Services.AddScoped<AuthService>();
 
 builder.Services.AddSingleton<IPasswordHasher<User>,PasswordHasher<User>>();
 
-builder.Services.AddScoped<DemoUserService>();
+builder.Services.AddSingleton<DemoUserService>();
 
 var jwt = builder.Configuration
     .GetSection("Jwt")

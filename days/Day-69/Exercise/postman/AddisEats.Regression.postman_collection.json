@@ -1,0 +1,275 @@
+{
+  "info": {
+    "_postman_id": "a536aa83-36f3-4701-914b-cfe8bf0b103e",
+    "name": "AddisEats Day 69 Regression Suite",
+    "description": "Outcome-named regression scenarios organized by controller. Core operations are imported from docs/openapi.json; setup/auth operations and test scripts are added manually.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Setup",
+      "item": [
+        {
+          "name": "Register unique customer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Math.floor(Math.random() * 100000000).toString().padStart(8, '0');",
+                  "pm.environment.set('registeredCustomerPhone', '09' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('unique customer is registered', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.environment.set('registeredCustomerPhone', pm.response.json().phone);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Regression Customer\",\n  \"phone\": \"{{registeredCustomerPhone}}\",\n  \"password\": \"{{customerPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Registered customer token is captured",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('registered customer can log in', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.environment.set('registeredCustomerToken', pm.response.json().accessToken);",
+                  "    pm.expect(pm.environment.get('registeredCustomerToken')).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"{{registeredCustomerPhone}}\",\n  \"password\": \"{{customerPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Second customer token is captured",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('second customer can log in', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.environment.set('secondCustomerToken', pm.response.json().accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"{{secondCustomerPhone}}\",\n  \"password\": \"{{seededPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Auth",
+      "item": [
+        {
+          "name": "Valid customer login returns an access token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('login succeeds and token is returned', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.accessToken).to.be.a('string').and.not.empty;",
+                  "    pm.environment.set('customerToken', response.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"{{customerPhone}}\",\n  \"password\": \"{{seededPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Invalid credentials return 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('invalid password is rejected', function () { pm.response.to.have.status(401); });"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"{{customerPhone}}\",\n  \"password\": \"{{seededPassword}}-incorrect\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 MenuItem",
+      "item": [
+        {
+          "name": "Menu list matches the strict DTO schema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const schema = { type: 'array', items: { type: 'object', additionalProperties: false, required: ['id', 'restaurantId', 'name', 'description', 'price', 'priceWithVat'], properties: { id: { type: 'integer' }, restaurantId: { type: 'integer' }, name: { type: 'string' }, description: { type: 'string' }, price: { type: 'number' }, priceWithVat: { type: 'number' } } } };",
+                  "pm.test('menu items contain only DTO fields', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.have.jsonSchema(schema);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/api/v1/menu-items" }
+        },
+        {
+          "name": "Menu item detail is returned",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/api/v1/menu-items/1" }
+        },
+        {
+          "name": "Restaurant menu page is returned",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/restaurants/menu-items?restaurantId=1&page=1&pageSize=2" }
+        }
+      ]
+    },
+    {
+      "name": "03 Order",
+      "item": [
+        {
+          "name": "Anonymous order access returns 401",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('anonymous access is rejected', function () { pm.response.to.have.status(401); });"] } }],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/orders/1" }
+        },
+        {
+          "name": "Valid order creation returns 201",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('order is created', function () {", "    pm.response.to.have.status(201);", "    pm.environment.set('createdOrderId', pm.response.json().id);", "});"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"restaurantId\": 1,\n  \"deliveryAddress\": \"Bole\",\n  \"items\": [{ \"menuItemId\": 1, \"quantity\": 1 }]\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/orders"
+          }
+        },
+        {
+          "name": "Customer reads own order",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('owner can read created order', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get('createdOrderId'))); });"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/api/v1/orders/{{createdOrderId}}" }
+        },
+        {
+          "name": "Other customer receives 403 for this order",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('cross-account access is forbidden specifically', function () { pm.response.to.have.status(403); });"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{secondCustomerToken}}" }], "url": "{{baseUrl}}/api/v1/orders/{{createdOrderId}}" }
+        },
+        {
+          "name": "Missing order returns 404",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('missing order is not found', function () { pm.response.to.have.status(404); });"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/api/v1/orders/2147483647" }
+        },
+        {
+          "name": "Unverified customer cannot place an order",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('unverified registered account is denied', function () { pm.response.to.have.status(403); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{registeredCustomerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"restaurantId\": 1,\n  \"deliveryAddress\": \"Bole\",\n  \"items\": [{ \"menuItemId\": 1, \"quantity\": 1 }]\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/orders"
+          }
+        },
+        {
+          "name": "Unknown menu item returns 400",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('unknown menu item is rejected', function () { pm.response.to.have.status(400); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"restaurantId\": 1,\n  \"deliveryAddress\": \"Bole\",\n  \"items\": [{ \"menuItemId\": 999999, \"quantity\": 1 }]\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/orders"
+          }
+        },
+        {
+          "name": "OpenAPI order by id is available",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/api/v1/orders/1" }
+        }
+      ]
+    },
+    {
+      "name": "04 Restaurant",
+      "item": [
+        {
+          "name": "Restaurant list matches the strict DTO schema",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const restaurantSchema = { type: 'object', additionalProperties: false, required: ['data', 'totalCount', 'page', 'pageSize'], properties: { totalCount: { type: 'integer' }, page: { type: 'integer' }, pageSize: { type: 'integer' }, data: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['id', 'name', 'address', 'phone', 'isActive'], properties: { id: { type: 'integer' }, name: { type: 'string' }, address: { type: 'string' }, phone: { type: 'string' }, isActive: { type: 'boolean' } } } } } };",
+            "pm.test('restaurants contain only paginated DTO fields', function () {",
+            "    pm.response.to.have.status(200);",
+            "    pm.expect(pm.response.json()).to.have.jsonSchema(restaurantSchema);",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/api/v1/restaurants?Page=1&PageSize=10" }
+        },
+        {
+          "name": "Active restaurants are listed",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('verified customer can list active restaurants', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/api/v1/restaurants/active" }
+        },
+        {
+          "name": "Restaurant detail is returned",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/api/v1/restaurants/1" }
+        }
+      ]
+    },
+    {
+      "name": "05 User (stale OpenAPI import)",
+      "description": "Imported from docs/openapi.json but the API has no UserController, so these operations are recorded as unsupported and not run.",
+      "item": [
+        {
+          "name": "OpenAPI-only user list route (unsupported)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/V1/users" },
+          "disabled": true
+        },
+        {
+          "name": "OpenAPI-only user detail route (unsupported)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/V1/users/1" },
+          "disabled": true
+        }
+      ]
+    }
+  ]
+}

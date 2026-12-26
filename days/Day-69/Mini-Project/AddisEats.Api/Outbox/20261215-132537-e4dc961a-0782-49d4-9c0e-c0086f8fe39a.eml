@@ -1,0 +1,26 @@
+To: almaz@addiseats.com
+Subject: Your Addis Eats order has been confirmed
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="EMAIL_BOUNDARY"
+
+--EMAIL_BOUNDARY
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: base64
+
+T1JERVIgQ09ORkVSTUVEIQ0KDQpEZWFyIEpvaG4gRG9lLA0KDQpZb3VyIEFkZGlzRWF0cyBvcmRl
+ciBoYXMgYmVlbiBjb25maXJtZWQuIA0KDQpPcmRlciBSZWZlcmVuY2U6IHt7T3JkZXJSZWZlcmVu
+Y2V9fQ0KDQpUb3RhbCA6IHt7VG90YWxFdGJ9fQ0KDQpPcmRlciBUaW1lOiAxNjoyNSwgMTUgRGVj
+ZW1iZXIgMjAyNg0KDQpUaGFuayB5b3UgZm9yIGNob29zaW5nIEFkZGlzRWF0cy4=
+--EMAIL_BOUNDARY
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: base64
+
+PCFET0NUWVBFIGh0bWw+DQo8aHRtbCBsYW5nPSJlbiI+DQo8aGVhZD4NCiAgICA8bWV0YSBjaGFy
+c2V0PSJVVEYtOCI+DQogICAgPHRpdGxlPk9yZGVyIENvbmZpcm1hdGlvbjwvdGl0bGU+DQo8L2hl
+YWQ+DQo8Ym9keT4NCiAgICA8aDE+T3JkZXIgQ29uZmlybWVkITwvaDE+DQogICAgPHA+RGVhciBK
+b2huIERvZSw8L3A+DQogICAgPHA+WW91ciBBZGRpc0VhdHMgb3JkZXIgaGFzIGJlZW4gY29uZmly
+bWVkITwvcD4NCiAgICA8cD5PcmRlciBSZWZlcmVuY2U6IHt7T3JkZXJSZWZlcmVuY2V9fTwvcD4N
+CiAgICA8cD5Ub3RhbCA6IHt7VG90YWxFdGJ9fTwvcD4NCiAgICA8cD5PcmRlciBUaW1lIDogMTY6
+MjUsIDE1IERlY2VtYmVyIDIwMjY8L3A+DQogICAgPHA+VGhhbmsgeW91IGZvciBjaG9vc2luZyBB
+ZGRpc0VhdHMhPC9wPg0KDQo8L2JvZHk+DQo8L2h0bWw+
+--EMAIL_BOUNDARY--

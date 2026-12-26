@@ -1,0 +1,21 @@
+To: customer@example.com
+Subject: Your Addis Eats order is confirmed
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary=EMAIL_BOUNDARY
+
+--EMAIL_BOUNDARY
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: base64
+
+RGVhciBBbG1heiBhbGVydCgneCcpIEJla2VsZSwNCg0KWW91ciBvcmRlciBBRS0yMDI2LTAwMDQg
+Zm9yIDExLjk4IEVUQiBpcyBjb25maXJtZWQuDQpQbGFjZWQgYXQgMTk6MDEsIDcgRGVjZW1iZXIg
+MjAyNi4NCg==
+--EMAIL_BOUNDARY
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PHA+RGVhciBBbG1heiAmbHQ7c2NyaXB0Jmd0O2FsZXJ0KCYjMzk7eCYjMzk7KSZsdDsvc2NyaXB0
+Jmd0OyBCZWtlbGUsPC9wPg0KPHA+WW91ciBvcmRlciBBRS0yMDI2LTAwMDQgZm9yIDExLjk4IEVU
+QiBpcyBjb25maXJtZWQuPC9wPg0KPHA+UGxhY2VkIGF0IDE5OjAxLCA3IERlY2VtYmVyIDIwMjYu
+PC9wPg0K
+--EMAIL_BOUNDARY--
